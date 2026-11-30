@@ -152,7 +152,8 @@ jobs:
         if: ${{ inputs.use-agent }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          CLAUDE_MODEL: ${{ vars.RELEASE_NOTES_MODEL || 'claude-opus-5-5' }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CLAUDE_MODEL: ${{ vars.RELEASE_NOTES_MODEL || 'claude-sonnet-5-5' }}
           REVISION: ${{ steps.refs.outputs.revision }}
           FROM_REF: ${{ steps.refs.outputs.from_ref }}
           FROM_SHA: ${{ steps.refs.outputs.from_sha }}
@@ -160,10 +161,11 @@ jobs:
           TO_SHA: ${{ steps.refs.outputs.to_sha }}
           OUTPUT_PATH: ${{ steps.refs.outputs.output_path }}
         run: |
-          if [[ -z "$ANTHROPIC_API_KEY" ]]; then
-            echo "::error::use-agent requires the ANTHROPIC_API_KEY secret"
+          if [[ -z "$ANTHROPIC_API_KEY" && -z "$CLAUDE_CODE_OAUTH_TOKEN" ]]; then
+            echo "::error::use-agent requires the ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN secrets"
             exit 1
           fi
+          [[ -n "$ANTHROPIC_API_KEY" ]] || unset ANTHROPIC_API_KEY
 
           # The skill resolves its builder checkout from this variable.
           export RELEASE_NOTES_BUILDER_HOME="$BUILDER_HOME"
